@@ -24,6 +24,22 @@ export class Pyrometer {
     this.matchFlash = 0;
     this.matchCooldown = 0;
     this.onMatch = null;
+
+    // Phase 6: Kiln/Kilo temperature controls & heat regulation
+    this.regulatorMode = "AUTO"; // "AUTO" | "HOLD" | "MANUAL"
+    this.setpointTemp = 970;
+    this.overheatThreshold = 1240;
+    this.isOverheating = false;
+    this.venting = false;
+  }
+
+  cycleRegulatorMode() {
+    const modes = ["AUTO", "HOLD", "MANUAL"];
+    const idx = modes.indexOf(this.regulatorMode);
+    this.regulatorMode = modes[(idx + 1) % modes.length];
+    if (this.regulatorMode === "HOLD") {
+      this.setpointTemp = this.temperature;
+    }
   }
 
   setTargetIndex(index) {
@@ -94,17 +110,38 @@ export class Pyrometer {
       manual = true;
     }
 
+    if (input.consume("KeyT")) {
+      this.cycleRegulatorMode();
+    }
+
+    this.venting = input.isDown("KeyV");
+    if (this.venting) {
+      this.temperature = Math.max(this.minTemp, this.temperature - 340 * dt);
+      manual = true;
+    }
+
     for (let i = 0; i < this.kilnStages.length; i++) {
       if (input.consume(`Digit${i + 1}`)) {
         this.temperature = this.kilnStages[i].targetTemp;
+        this.setpointTemp = this.temperature;
         manual = true;
       }
     }
 
     if (manual) {
       this.manualOverrideTimer = 4.0;
+      if (this.regulatorMode === "HOLD") {
+        this.setpointTemp = this.temperature;
+      }
     } else if (this.manualOverrideTimer > 0) {
       this.manualOverrideTimer -= dt;
+    } else if (this.regulatorMode === "HOLD") {
+      // Heat regulation: gently stabilize around setpointTemp
+      const diff = this.setpointTemp - this.temperature;
+      this.temperature += diff * Math.min(1, dt * 3.5);
+    } else if (this.regulatorMode === "MANUAL") {
+      // Ambient alpine cooling when in manual mode without input
+      this.temperature = Math.max(this.minTemp, this.temperature - 14 * dt);
     } else {
       // Gentle automatic thermal cycle so filaments & indicators animate continuously
       this.autoPhase += dt * 0.55;
@@ -113,6 +150,8 @@ export class Pyrometer {
         (this.maxTemp - this.minTemp) * (0.5 + 0.48 * Math.sin(this.autoPhase));
       this.temperature += (target - this.temperature) * Math.min(1, dt * 2.5);
     }
+
+    this.isOverheating = this.temperature >= this.overheatThreshold;
 
     if (this.matchFlash > 0) {
       this.matchFlash = Math.max(0, this.matchFlash - dt);
@@ -157,7 +196,18 @@ export class Pyrometer {
     ctx.textAlign = "left";
     ctx.fillText("PYROMETER", x + 12, y + 19);
 
-    ctx.fillStyle = "#f8fafc";
+    // Regulator mode pill (AUTO / HOLD / MANUAL)
+    const modeColor =
+      this.regulatorMode === "HOLD"
+        ? "#38bdf8"
+        : this.regulatorMode === "MANUAL"
+        ? "#fbbf24"
+        : "#94a3b8";
+    ctx.fillStyle = modeColor;
+    ctx.font = "700 9.5px system-ui, sans-serif";
+    ctx.fillText(`[${this.regulatorMode}]`, x + 86, y + 18.5);
+
+    ctx.fillStyle = this.isOverheating ? "#f87171" : "#f8fafc";
     ctx.font = "700 13px ui-monospace, SFMono-Regular, monospace";
     ctx.textAlign = "right";
     ctx.fillText(`${Math.round(this.temperature)}°C`, x + width - 12, y + 19);
@@ -281,11 +331,16 @@ export class Pyrometer {
       ctx.font = "700 11px system-ui, sans-serif";
       ctx.textAlign = "right";
       ctx.fillText("+100!", x + width - 12, badgeY + 18);
+    } else if (this.isOverheating) {
+      ctx.fillStyle = "#f87171";
+      ctx.font = "700 10px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("OVERHEAT! [V] Vent", x + width - 12, badgeY + 18);
     } else {
       ctx.fillStyle = "#94a3b8";
       ctx.font = "500 10px system-ui, sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText("1-5 / Click / Q-E", x + width - 12, badgeY + 18);
+      ctx.fillText("1-5 / T:Mode / V:Vent", x + width - 12, badgeY + 18);
     }
 
     ctx.restore();
