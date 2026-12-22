@@ -1,5 +1,6 @@
 import { InputHandler } from "./input.js";
 import { Player } from "./player.js";
+import { SnowyIcefield } from "./scene.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -10,6 +11,7 @@ export class Game {
     this.ui = ui;
 
     this.input = new InputHandler();
+    this.scene = new SnowyIcefield(this.width, this.height);
     this.paused = false;
     this.score = 0;
     this.fps = 0;
@@ -18,7 +20,7 @@ export class Game {
 
     this.player = new Player(
       (this.width - 40) / 2,
-      (this.height - 40) / 2
+      Math.round(this.height * 0.72)
     );
   }
 
@@ -66,6 +68,7 @@ export class Game {
   }
 
   update(dt) {
+    this.scene.update(dt);
     this.player.update(dt, this.input, {
       width: this.width,
       height: this.height,
@@ -76,23 +79,7 @@ export class Game {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Background grid
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-    ctx.lineWidth = 1;
-    const gridSize = 48;
-    for (let x = gridSize; x < this.width; x += gridSize) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, this.height);
-      ctx.stroke();
-    }
-    for (let y = gridSize; y < this.height; y += gridSize) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(this.width, y);
-      ctx.stroke();
-    }
-
+    this.scene.draw(ctx);
     this.player.draw(ctx);
 
     if (this.paused) {

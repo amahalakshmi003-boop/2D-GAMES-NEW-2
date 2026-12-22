@@ -8,7 +8,8 @@ Phase 1 base setup using HTML5 Canvas and vanilla JavaScript (ES modules).
 - `src/main.js` — Entry point that initializes and starts the game
 - `src/game.js` — Game loop (`requestAnimationFrame` with clamped `dt`), pause/restart, rendering, and HUD updates
 - `src/input.js` — Keyboard input manager
-- `src/player.js` — Controllable player entity bounded to the canvas
+- `src/scene.js` — Snowy icefield background with aurora, mountains, icefield sheen, sparkles, and layered snowfall
+- `src/player.js` — Controllable player entity bounded to the canvas with idle/move bob, tilt, and shadow
 
 ## Controls
 - **Move:** `WASD` or Arrow Keys
