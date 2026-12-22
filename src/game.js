@@ -121,6 +121,8 @@ export class Game {
     this.level4.reset();
     this.level5.reset();
     this.level1Timer = 60.0;
+    this.player.x = 110;
+    this.player.y = this.level.groundY - this.player.height;
     this.updateHUD();
   }
 
@@ -179,6 +181,21 @@ export class Game {
   }
 
   update(dt) {
+    const activeLvl =
+      this.currentLevel === 1
+        ? this.level1
+        : this.currentLevel === 2
+        ? this.level2
+        : this.currentLevel === 3
+        ? this.level3
+        : this.currentLevel === 4
+        ? this.level4
+        : this.level5;
+
+    if (activeLvl.failed || (this.currentLevel === 5 && activeLvl.completed)) {
+      return;
+    }
+
     this.scene.update(dt);
     this.pyrometer.update(dt, this.input);
     this.iceCore.update(dt, this.input, this.pyrometer.temperature);

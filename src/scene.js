@@ -6,6 +6,8 @@ export class SnowyIcefield {
 
     // Horizon line sits at ~62% of the canvas height
     this.horizonY = Math.round(height * 0.62);
+    this.skyGrad = null;
+    this.groundGrad = null;
 
     this.snowflakes = Array.from({ length: 110 }, (_, i) =>
       this.createSnowflake(i < 45 ? "far" : i < 85 ? "mid" : "near", true)
@@ -69,11 +71,13 @@ export class SnowyIcefield {
   }
 
   drawSky(ctx) {
-    const grad = ctx.createLinearGradient(0, 0, 0, this.horizonY);
-    grad.addColorStop(0, "#0b1930");
-    grad.addColorStop(0.5, "#19365c");
-    grad.addColorStop(1, "#7ab3d6");
-    ctx.fillStyle = grad;
+    if (!this.skyGrad) {
+      this.skyGrad = ctx.createLinearGradient(0, 0, 0, this.horizonY);
+      this.skyGrad.addColorStop(0, "#0b1930");
+      this.skyGrad.addColorStop(0.5, "#19365c");
+      this.skyGrad.addColorStop(1, "#7ab3d6");
+    }
+    ctx.fillStyle = this.skyGrad;
     ctx.fillRect(0, 0, this.width, this.horizonY);
   }
 
@@ -168,12 +172,14 @@ export class SnowyIcefield {
     const h = this.horizonY;
     const w = this.width;
 
-    // Ground gradient
-    const groundGrad = ctx.createLinearGradient(0, h, 0, this.height);
-    groundGrad.addColorStop(0, "#d8eef9");
-    groundGrad.addColorStop(0.45, "#b7dcf0");
-    groundGrad.addColorStop(1, "#8cc2e0");
-    ctx.fillStyle = groundGrad;
+    // Ground gradient (cached)
+    if (!this.groundGrad) {
+      this.groundGrad = ctx.createLinearGradient(0, h, 0, this.height);
+      this.groundGrad.addColorStop(0, "#d8eef9");
+      this.groundGrad.addColorStop(0.45, "#b7dcf0");
+      this.groundGrad.addColorStop(1, "#8cc2e0");
+    }
+    ctx.fillStyle = this.groundGrad;
     ctx.fillRect(0, h, w, this.height - h);
 
     // Subtle snow drifts
