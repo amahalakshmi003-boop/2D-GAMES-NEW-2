@@ -11,6 +11,7 @@ import { Level2 } from "./level2.js";
 import { Level3 } from "./level3.js";
 import { Level4 } from "./level4.js";
 import { Level5 } from "./level5.js";
+import { SoundEngine } from "./audio.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -32,9 +33,15 @@ export class Game {
     this.level3 = new Level3(this.width, this.level.groundY);
     this.level4 = new Level4(this.width, this.level.groundY);
     this.level5 = new Level5(this.width, this.level.groundY);
+    this.audio = new SoundEngine();
     this.currentLevel = 1;
+
+    const unlockAudio = () => this.audio.unlock();
+    window.addEventListener("keydown", unlockAudio, { once: true });
+    this.canvas.addEventListener("mousedown", unlockAudio, { once: true });
     this.pyrometer.onMatch = () => {
       this.score += 100;
+      this.audio.playMatch();
     };
 
     const toCanvasCoords = (event) => {
@@ -151,6 +158,9 @@ export class Game {
     if (this.input.consume("KeyL")) {
       this.currentLevel = (this.currentLevel % 5) + 1;
     }
+    if (this.input.consume("KeyM")) {
+      this.audio.toggleMute();
+    }
   }
 
   update(dt) {
@@ -166,6 +176,7 @@ export class Game {
     const hazardDt = this.currentLevel === 5 ? dt * 2.0 : this.currentLevel === 4 ? dt * 1.65 : dt;
     this.cornices.update(hazardDt, this.player, () => {
       this.score = Math.max(0, this.score - 25);
+      this.audio.playHit();
     });
     if (this.currentLevel === 1) {
       if (!this.level1.completed && this.level1Timer > 0) {

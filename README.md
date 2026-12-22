@@ -19,6 +19,7 @@ Phase 1 base setup using HTML5 Canvas and vanilla JavaScript (ES modules).
 - `src/level3.js` — Level 3 multiple kiln/kilo zones with `±30°C` tolerance, `10s` timers, and challenging ice-core protection
 - `src/level4.js` — Level 4 heavy fog, `1.65x` faster cornice hazards, and complex 3-condition alignment (`±25°C`, `9s` timers)
 - `src/level5.js` — Level 5 dual-target precision alignment (`±20°C`, `8s` timers), `1.8x` extreme fog, and `2.0x` maximum cornice hazards
+- `src/audio.js` — Web Audio procedural alpine background music and sound effects (`M` to mute/unmute)
 - `src/player.js` — Controllable player entity bounded to the canvas with idle/move bob, tilt, and shadow
 
 ## Controls
