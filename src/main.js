@@ -2,7 +2,10 @@ import { Game } from "./game.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ui = {
+  level: document.getElementById("levelValue"),
   score: document.getElementById("scoreValue"),
+  best: document.getElementById("bestValue"),
+  timer: document.getElementById("timerValue"),
   fps: document.getElementById("fpsValue"),
   status: document.getElementById("statusText"),
 };

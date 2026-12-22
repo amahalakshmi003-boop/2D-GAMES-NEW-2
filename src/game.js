@@ -85,6 +85,8 @@ export class Game {
     );
     this.paused = false;
     this.score = 0;
+    this.highScore = Number(localStorage.getItem("alpine_pyrometer_highscore") || 0);
+    this.level1Timer = 60.0;
     this.fps = 0;
     this.lastTime = 0;
     this.rafId = null;
@@ -112,6 +114,7 @@ export class Game {
     this.level4.reset();
     this.level5.reset();
     this.currentLevel = 1;
+    this.level1Timer = 60.0;
     this.player.x = (this.width - this.player.width) / 2;
     this.player.y = (this.height - this.player.height) / 2;
     this.updateHUD();
@@ -165,6 +168,9 @@ export class Game {
       this.score = Math.max(0, this.score - 25);
     });
     if (this.currentLevel === 1) {
+      if (!this.level1.completed && this.level1Timer > 0) {
+        this.level1Timer = Math.max(0, this.level1Timer - dt);
+      }
       this.level1.update(dt, this.player, this.pyrometer, this.iceCore, (pts) => {
         this.score += pts;
       });
@@ -233,7 +239,34 @@ export class Game {
   }
 
   updateHUD() {
+    if (this.score > this.highScore) {
+      this.highScore = this.score;
+      localStorage.setItem("alpine_pyrometer_highscore", String(this.highScore));
+    }
+
+    let progress = "";
+    let timeStr = "--";
+    if (this.currentLevel === 1) {
+      progress = `${Math.min(this.level1.stepIndex + 1, 3)}/3`;
+      timeStr = `${this.level1Timer.toFixed(1)}s`;
+    } else if (this.currentLevel === 2) {
+      progress = `${Math.min(this.level2.roundIndex + 1, 3)}/3`;
+      timeStr = `${this.level2.timer.toFixed(1)}s`;
+    } else if (this.currentLevel === 3) {
+      progress = `${Math.min(this.level3.zoneIndex + 1, 3)}/3`;
+      timeStr = `${this.level3.timer.toFixed(1)}s`;
+    } else if (this.currentLevel === 4) {
+      progress = `${Math.min(this.level4.stageIndex + 1, 3)}/3`;
+      timeStr = `${this.level4.timer.toFixed(1)}s`;
+    } else {
+      progress = `${Math.min(this.level5.roundIndex + 1, 3)}/3`;
+      timeStr = `${this.level5.timer.toFixed(1)}s`;
+    }
+
+    if (this.ui.level) this.ui.level.textContent = `${this.currentLevel}/5 (${progress})`;
     if (this.ui.score) this.ui.score.textContent = String(this.score);
+    if (this.ui.best) this.ui.best.textContent = String(this.highScore);
+    if (this.ui.timer) this.ui.timer.textContent = timeStr;
     if (this.ui.fps) this.ui.fps.textContent = String(this.fps);
     if (this.ui.status) this.ui.status.textContent = this.paused ? "Paused" : "Running";
   }
