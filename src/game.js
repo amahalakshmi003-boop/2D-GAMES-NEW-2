@@ -2,6 +2,7 @@ import { InputHandler } from "./input.js";
 import { Player } from "./player.js";
 import { SnowyIcefield } from "./scene.js";
 import { AlpineLevel } from "./level.js";
+import { Pyrometer } from "./pyrometer.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -14,6 +15,7 @@ export class Game {
     this.input = new InputHandler();
     this.scene = new SnowyIcefield(this.width, this.height);
     this.level = new AlpineLevel(this.width, this.height);
+    this.pyrometer = new Pyrometer(20, 18);
     this.paused = false;
     this.score = 0;
     this.fps = 0;
@@ -71,6 +73,7 @@ export class Game {
 
   update(dt) {
     this.scene.update(dt);
+    this.pyrometer.update(dt, this.input);
     this.player.update(dt, this.input, {
       width: this.width,
       height: this.height,
@@ -84,6 +87,7 @@ export class Game {
     this.scene.draw(ctx);
     this.level.draw(ctx);
     this.player.draw(ctx);
+    this.pyrometer.draw(ctx);
 
     if (this.paused) {
       ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
