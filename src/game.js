@@ -26,16 +26,52 @@ export class Game {
       this.score += 100;
     };
 
-    this.canvas.addEventListener("click", (event) => {
+    const toCanvasCoords = (event) => {
       const rect = this.canvas.getBoundingClientRect();
-      const scaleX = this.width / rect.width;
-      const scaleY = this.height / rect.height;
-      const cx = (event.clientX - rect.left) * scaleX;
-      const cy = (event.clientY - rect.top) * scaleY;
-      if (!this.pyrometer.handleClick(cx, cy)) {
-        this.iceCore.handleClick(cx, cy);
+      return {
+        x: (event.clientX - rect.left) * (this.width / rect.width),
+        y: (event.clientY - rect.top) * (this.height / rect.height),
+      };
+    };
+
+    this.canvas.addEventListener("click", (event) => {
+      const { x, y } = toCanvasCoords(event);
+      if (!this.pyrometer.handleClick(x, y)) {
+        this.iceCore.handleClick(x, y);
       }
     });
+
+    this.canvas.addEventListener("mousedown", (event) => {
+      const { x, y } = toCanvasCoords(event);
+      this.pyrometer.handleMouseDown(x, y);
+    });
+
+    window.addEventListener("mousemove", (event) => {
+      const { x, y } = toCanvasCoords(event);
+      this.pyrometer.handleMouseMove(x);
+      if (this.pyrometer.isDragging) {
+        this.canvas.style.cursor = "ew-resize";
+      } else if (this.pyrometer.isHoveringInteractive(x, y)) {
+        this.canvas.style.cursor = "pointer";
+      } else {
+        this.canvas.style.cursor = "default";
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      this.pyrometer.handleMouseUp();
+    });
+
+    this.canvas.addEventListener(
+      "wheel",
+      (event) => {
+        const { x, y } = toCanvasCoords(event);
+        if (this.pyrometer.handleWheel(x, y, event.deltaY)) {
+          event.preventDefault();
+        }
+      },
+      { passive: false }
+    );
     this.paused = false;
     this.score = 0;
     this.fps = 0;

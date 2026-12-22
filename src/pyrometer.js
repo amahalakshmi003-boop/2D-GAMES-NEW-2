@@ -31,6 +31,7 @@ export class Pyrometer {
     this.overheatThreshold = 1240;
     this.isOverheating = false;
     this.venting = false;
+    this.isDragging = false;
   }
 
   cycleRegulatorMode() {
@@ -61,6 +62,12 @@ export class Pyrometer {
     const tubeW = width - 24;
     const tubeH = 30;
 
+    // Click on regulator mode badge in header
+    if (canvasX >= x + 80 && canvasX <= x + 145 && canvasY >= y + 6 && canvasY <= y + 24) {
+      this.cycleRegulatorMode();
+      return true;
+    }
+
     // Click inside filament tube to tune temperature directly
     if (
       canvasX >= tubeX &&
@@ -68,9 +75,7 @@ export class Pyrometer {
       canvasY >= tubeY &&
       canvasY <= tubeY + tubeH
     ) {
-      const clickRatio = Math.max(0, Math.min(1, (canvasX - tubeX) / tubeW));
-      this.temperature = this.minTemp + clickRatio * (this.maxTemp - this.minTemp);
-      this.manualOverrideTimer = 5.0;
+      this.scrubTube(canvasX);
       return true;
     }
 
@@ -82,6 +87,7 @@ export class Pyrometer {
         const lx = x + 12 + lampSpacing * i + lampSpacing / 2;
         if (Math.abs(canvasX - lx) <= lampSpacing * 0.45) {
           this.temperature = this.kilnStages[i].targetTemp;
+          this.setpointTemp = this.temperature;
           this.manualOverrideTimer = 5.0;
           return true;
         }
@@ -89,6 +95,68 @@ export class Pyrometer {
     }
 
     return false;
+  }
+
+  scrubTube(canvasX) {
+    const tubeX = this.x + 12;
+    const tubeW = this.width - 24;
+    const clickRatio = Math.max(0, Math.min(1, (canvasX - tubeX) / tubeW));
+    this.temperature = this.minTemp + clickRatio * (this.maxTemp - this.minTemp);
+    this.setpointTemp = this.temperature;
+    this.manualOverrideTimer = 5.0;
+  }
+
+  handleMouseDown(canvasX, canvasY) {
+    const tubeX = this.x + 12;
+    const tubeY = this.y + 29;
+    const tubeW = this.width - 24;
+    const tubeH = 30;
+    if (
+      canvasX >= tubeX &&
+      canvasX <= tubeX + tubeW &&
+      canvasY >= tubeY &&
+      canvasY <= tubeY + tubeH
+    ) {
+      this.isDragging = true;
+      this.scrubTube(canvasX);
+      return true;
+    }
+    return false;
+  }
+
+  handleMouseMove(canvasX) {
+    if (this.isDragging) {
+      this.scrubTube(canvasX);
+    }
+  }
+
+  handleMouseUp() {
+    this.isDragging = false;
+  }
+
+  handleWheel(canvasX, canvasY, deltaY) {
+    if (
+      canvasX >= this.x &&
+      canvasX <= this.x + this.width &&
+      canvasY >= this.y &&
+      canvasY <= this.y + this.height
+    ) {
+      const step = deltaY < 0 ? 25 : -25;
+      this.temperature = Math.max(this.minTemp, Math.min(this.maxTemp, this.temperature + step));
+      this.setpointTemp = this.temperature;
+      this.manualOverrideTimer = 5.0;
+      return true;
+    }
+    return false;
+  }
+
+  isHoveringInteractive(canvasX, canvasY) {
+    return (
+      canvasX >= this.x &&
+      canvasX <= this.x + this.width &&
+      canvasY >= this.y &&
+      canvasY <= this.y + this.height
+    );
   }
 
   getRatio() {
@@ -102,10 +170,10 @@ export class Pyrometer {
     this.time += dt;
 
     let manual = false;
-    if (input.isDown("KeyE")) {
+    if (input.isDown("KeyE", "Equal")) {
       this.temperature = Math.min(this.maxTemp, this.temperature + 260 * dt);
       manual = true;
-    } else if (input.isDown("KeyQ")) {
+    } else if (input.isDown("KeyQ", "Minus")) {
       this.temperature = Math.max(this.minTemp, this.temperature - 260 * dt);
       manual = true;
     }

@@ -10,7 +10,7 @@ Phase 1 base setup using HTML5 Canvas and vanilla JavaScript (ES modules).
 - `src/input.js` — Keyboard input manager
 - `src/scene.js` — Snowy icefield background with aurora, mountains, icefield sheen, sparkles, and layered snowfall
 - `src/level.js` — Alpine icefield ground segments, deep crevasses, snow-capped platforms with icicles, and ice crystals
-- `src/pyrometer.js` — Optical pyrometer mechanism with colorful animated filaments, kiln indicator lamps, interactive color-matching (`1`–`5`, `Q`/`E`, click), and heat regulation (`T` mode, `V` vent)
+- `src/pyrometer.js` — Optical pyrometer mechanism with colorful animated filaments, kiln indicator lamps, interactive color-matching (`1`–`5`, `Q`/`E`, `+`/`-`, click/drag/wheel), and heat regulation (`T` mode or click badge, `V` vent)
 - `src/icecore.js` — Fragile ice-core with melting detection above `1080°C` and Cryo-Shield protection (`B` or click)
 - `src/fog.js` — Drifting alpine fog banks that gradually obscure target indicators (`F` to disperse briefly)
 - `src/cornices.js` — Cycling snow cornice hazards (`BUILDING` → `WARNING` → `FALLING`) with AABB collision detection against the player
