@@ -4,6 +4,7 @@ import { SnowyIcefield } from "./scene.js";
 import { AlpineLevel } from "./level.js";
 import { Pyrometer } from "./pyrometer.js";
 import { IceCore } from "./icecore.js";
+import { DriftingFog } from "./fog.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -18,6 +19,7 @@ export class Game {
     this.level = new AlpineLevel(this.width, this.height);
     this.pyrometer = new Pyrometer(20, 18);
     this.iceCore = new IceCore(this.width - 256, 18);
+    this.fog = new DriftingFog(this.width, this.height);
     this.pyrometer.onMatch = () => {
       this.score += 100;
     };
@@ -53,6 +55,7 @@ export class Game {
     this.score = 0;
     this.paused = false;
     this.iceCore.reset();
+    this.fog.reset();
     this.player.x = (this.width - this.player.width) / 2;
     this.player.y = (this.height - this.player.height) / 2;
     this.updateHUD();
@@ -92,6 +95,7 @@ export class Game {
     this.scene.update(dt);
     this.pyrometer.update(dt, this.input);
     this.iceCore.update(dt, this.input, this.pyrometer.temperature);
+    this.fog.update(dt, this.input);
     this.player.update(dt, this.input, {
       width: this.width,
       height: this.height,
@@ -107,6 +111,7 @@ export class Game {
     this.player.draw(ctx);
     this.pyrometer.draw(ctx);
     this.iceCore.draw(ctx);
+    this.fog.draw(ctx);
 
     if (this.paused) {
       ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
