@@ -10,6 +10,7 @@ import { Level1 } from "./level1.js";
 import { Level2 } from "./level2.js";
 import { Level3 } from "./level3.js";
 import { Level4 } from "./level4.js";
+import { Level5 } from "./level5.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -30,6 +31,7 @@ export class Game {
     this.level2 = new Level2(this.width, this.level.groundY);
     this.level3 = new Level3(this.width, this.level.groundY);
     this.level4 = new Level4(this.width, this.level.groundY);
+    this.level5 = new Level5(this.width, this.level.groundY);
     this.currentLevel = 1;
     this.pyrometer.onMatch = () => {
       this.score += 100;
@@ -108,6 +110,7 @@ export class Game {
     this.level2.reset();
     this.level3.reset();
     this.level4.reset();
+    this.level5.reset();
     this.currentLevel = 1;
     this.player.x = (this.width - this.player.width) / 2;
     this.player.y = (this.height - this.player.height) / 2;
@@ -143,7 +146,7 @@ export class Game {
       this.restart();
     }
     if (this.input.consume("KeyL")) {
-      this.currentLevel = (this.currentLevel % 4) + 1;
+      this.currentLevel = (this.currentLevel % 5) + 1;
     }
   }
 
@@ -151,12 +154,13 @@ export class Game {
     this.scene.update(dt);
     this.pyrometer.update(dt, this.input);
     this.iceCore.update(dt, this.input, this.pyrometer.temperature);
-    this.fog.update(this.currentLevel === 4 ? dt * 1.4 : dt, this.input);
+    const fogDt = this.currentLevel === 5 ? dt * 1.8 : this.currentLevel === 4 ? dt * 1.4 : dt;
+    this.fog.update(fogDt, this.input);
     this.player.update(dt, this.input, {
       width: this.width,
       height: this.height,
     });
-    const hazardDt = this.currentLevel === 4 ? dt * 1.65 : dt;
+    const hazardDt = this.currentLevel === 5 ? dt * 2.0 : this.currentLevel === 4 ? dt * 1.65 : dt;
     this.cornices.update(hazardDt, this.player, () => {
       this.score = Math.max(0, this.score - 25);
     });
@@ -181,8 +185,15 @@ export class Game {
       if (this.level3.completed) {
         this.currentLevel = 4;
       }
-    } else {
+    } else if (this.currentLevel === 4) {
       this.level4.update(dt, this.pyrometer, this.iceCore, (pts) => {
+        this.score += pts;
+      });
+      if (this.level4.completed) {
+        this.currentLevel = 5;
+      }
+    } else {
+      this.level5.update(dt, this.pyrometer, this.iceCore, (pts) => {
         this.score += pts;
       });
     }
@@ -200,8 +211,10 @@ export class Game {
       this.level2.draw(ctx);
     } else if (this.currentLevel === 3) {
       this.level3.draw(ctx);
-    } else {
+    } else if (this.currentLevel === 4) {
       this.level4.draw(ctx);
+    } else {
+      this.level5.draw(ctx);
     }
     this.player.draw(ctx);
     this.cornices.draw(ctx);
