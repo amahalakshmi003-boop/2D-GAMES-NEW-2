@@ -16,6 +16,18 @@ export class Game {
     this.scene = new SnowyIcefield(this.width, this.height);
     this.level = new AlpineLevel(this.width, this.height);
     this.pyrometer = new Pyrometer(20, 18);
+    this.pyrometer.onMatch = () => {
+      this.score += 100;
+    };
+
+    this.canvas.addEventListener("click", (event) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const scaleX = this.width / rect.width;
+      const scaleY = this.height / rect.height;
+      const cx = (event.clientX - rect.left) * scaleX;
+      const cy = (event.clientY - rect.top) * scaleY;
+      this.pyrometer.handleClick(cx, cy);
+    });
     this.paused = false;
     this.score = 0;
     this.fps = 0;

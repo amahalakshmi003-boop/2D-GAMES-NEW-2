@@ -13,12 +13,66 @@ export class Pyrometer {
     this.time = 0;
 
     this.kilnStages = [
-      { label: "WARM", threshold: 650, color: "#ef4444" },
-      { label: "SOAK", threshold: 800, color: "#f97316" },
-      { label: "BISQUE", threshold: 950, color: "#facc15" },
-      { label: "GLAZE", threshold: 1100, color: "#22d3ee" },
-      { label: "PEAK", threshold: 1220, color: "#c084fc" },
+      { label: "WARM", threshold: 650, targetTemp: 670, color: "#ef4444" },
+      { label: "SOAK", threshold: 800, targetTemp: 820, color: "#f97316" },
+      { label: "BISQUE", threshold: 950, targetTemp: 970, color: "#facc15" },
+      { label: "GLAZE", threshold: 1100, targetTemp: 1120, color: "#22d3ee" },
+      { label: "PEAK", threshold: 1220, targetTemp: 1250, color: "#c084fc" },
     ];
+
+    this.targetIndex = 2;
+    this.matchFlash = 0;
+    this.matchCooldown = 0;
+    this.onMatch = null;
+  }
+
+  setTargetIndex(index) {
+    this.targetIndex = ((index % this.kilnStages.length) + this.kilnStages.length) % this.kilnStages.length;
+  }
+
+  pickNextTarget() {
+    let next = Math.floor(Math.random() * this.kilnStages.length);
+    if (next === this.targetIndex) {
+      next = (next + 1) % this.kilnStages.length;
+    }
+    this.targetIndex = next;
+  }
+
+  handleClick(canvasX, canvasY) {
+    const { x, y, width } = this;
+    const tubeX = x + 12;
+    const tubeY = y + 29;
+    const tubeW = width - 24;
+    const tubeH = 30;
+
+    // Click inside filament tube to tune temperature directly
+    if (
+      canvasX >= tubeX &&
+      canvasX <= tubeX + tubeW &&
+      canvasY >= tubeY &&
+      canvasY <= tubeY + tubeH
+    ) {
+      const clickRatio = Math.max(0, Math.min(1, (canvasX - tubeX) / tubeW));
+      this.temperature = this.minTemp + clickRatio * (this.maxTemp - this.minTemp);
+      this.manualOverrideTimer = 5.0;
+      return true;
+    }
+
+    // Click on any kiln indicator lamp to jump to its filament color
+    const lampSpacing = (width - 24) / this.kilnStages.length;
+    const lampY = y + 76;
+    if (canvasY >= lampY - 14 && canvasY <= lampY + 22) {
+      for (let i = 0; i < this.kilnStages.length; i++) {
+        const lx = x + 12 + lampSpacing * i + lampSpacing / 2;
+        if (Math.abs(canvasX - lx) <= lampSpacing * 0.45) {
+          this.temperature = this.kilnStages[i].targetTemp;
+          this.manualOverrideTimer = 5.0;
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 
   getRatio() {
@@ -40,6 +94,13 @@ export class Pyrometer {
       manual = true;
     }
 
+    for (let i = 0; i < this.kilnStages.length; i++) {
+      if (input.consume(`Digit${i + 1}`)) {
+        this.temperature = this.kilnStages[i].targetTemp;
+        manual = true;
+      }
+    }
+
     if (manual) {
       this.manualOverrideTimer = 4.0;
     } else if (this.manualOverrideTimer > 0) {
@@ -51,6 +112,26 @@ export class Pyrometer {
         this.minTemp +
         (this.maxTemp - this.minTemp) * (0.5 + 0.48 * Math.sin(this.autoPhase));
       this.temperature += (target - this.temperature) * Math.min(1, dt * 2.5);
+    }
+
+    if (this.matchFlash > 0) {
+      this.matchFlash = Math.max(0, this.matchFlash - dt);
+    }
+    if (this.matchCooldown > 0) {
+      this.matchCooldown = Math.max(0, this.matchCooldown - dt);
+    }
+
+    const targetStage = this.kilnStages[this.targetIndex];
+    if (
+      this.matchCooldown <= 0 &&
+      Math.abs(this.temperature - targetStage.targetTemp) <= 45
+    ) {
+      this.matchFlash = 0.85;
+      this.matchCooldown = 0.6;
+      this.pickNextTarget();
+      if (this.onMatch) {
+        this.onMatch(targetStage);
+      }
     }
   }
 
@@ -170,6 +251,41 @@ export class Pyrometer {
       ctx.font = "600 8.5px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(stage.label, lx, lampY + 17);
+    }
+
+    // Target color-match badge below pyrometer
+    const targetStage = this.kilnStages[this.targetIndex];
+    const badgeY = y + height + 8;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+    ctx.beginPath();
+    ctx.roundRect(x, badgeY, width, 28, 7);
+    ctx.fill();
+
+    ctx.strokeStyle =
+      this.matchFlash > 0 ? "#4ade80" : "rgba(148, 163, 184, 0.4)";
+    ctx.lineWidth = this.matchFlash > 0 ? 2 : 1;
+    ctx.stroke();
+
+    ctx.fillStyle = targetStage.color;
+    ctx.beginPath();
+    ctx.arc(x + 18, badgeY + 14, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 11px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`MATCH: ${targetStage.label}`, x + 32, badgeY + 18);
+
+    if (this.matchFlash > 0) {
+      ctx.fillStyle = "#4ade80";
+      ctx.font = "700 11px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("+100!", x + width - 12, badgeY + 18);
+    } else {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 10px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("1-5 / Click / Q-E", x + width - 12, badgeY + 18);
     }
 
     ctx.restore();
