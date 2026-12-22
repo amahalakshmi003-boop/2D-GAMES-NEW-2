@@ -3,6 +3,7 @@ import { Player } from "./player.js";
 import { SnowyIcefield } from "./scene.js";
 import { AlpineLevel } from "./level.js";
 import { Pyrometer } from "./pyrometer.js";
+import { IceCore } from "./icecore.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -16,6 +17,7 @@ export class Game {
     this.scene = new SnowyIcefield(this.width, this.height);
     this.level = new AlpineLevel(this.width, this.height);
     this.pyrometer = new Pyrometer(20, 18);
+    this.iceCore = new IceCore(this.width - 256, 18);
     this.pyrometer.onMatch = () => {
       this.score += 100;
     };
@@ -26,7 +28,9 @@ export class Game {
       const scaleY = this.height / rect.height;
       const cx = (event.clientX - rect.left) * scaleX;
       const cy = (event.clientY - rect.top) * scaleY;
-      this.pyrometer.handleClick(cx, cy);
+      if (!this.pyrometer.handleClick(cx, cy)) {
+        this.iceCore.handleClick(cx, cy);
+      }
     });
     this.paused = false;
     this.score = 0;
@@ -48,6 +52,7 @@ export class Game {
   restart() {
     this.score = 0;
     this.paused = false;
+    this.iceCore.reset();
     this.player.x = (this.width - this.player.width) / 2;
     this.player.y = (this.height - this.player.height) / 2;
     this.updateHUD();
@@ -86,6 +91,7 @@ export class Game {
   update(dt) {
     this.scene.update(dt);
     this.pyrometer.update(dt, this.input);
+    this.iceCore.update(dt, this.input, this.pyrometer.temperature);
     this.player.update(dt, this.input, {
       width: this.width,
       height: this.height,
@@ -100,6 +106,7 @@ export class Game {
     this.level.draw(ctx);
     this.player.draw(ctx);
     this.pyrometer.draw(ctx);
+    this.iceCore.draw(ctx);
 
     if (this.paused) {
       ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
