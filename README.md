@@ -14,6 +14,7 @@ Phase 1 base setup using HTML5 Canvas and vanilla JavaScript (ES modules).
 - `src/icecore.js` — Fragile ice-core with melting detection above `1080°C` and Cryo-Shield protection (`B` or click)
 - `src/fog.js` — Drifting alpine fog banks that gradually obscure target indicators (`F` to disperse briefly)
 - `src/cornices.js` — Cycling snow cornice hazards (`BUILDING` → `WARNING` → `FALLING`) with AABB collision detection against the player
+- `src/level1.js` — Level 1 guided pyrometer alignment steps and collectible frost gems
 - `src/player.js` — Controllable player entity bounded to the canvas with idle/move bob, tilt, and shadow
 
 ## Controls
