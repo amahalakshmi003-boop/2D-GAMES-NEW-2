@@ -3,7 +3,7 @@
 Phase 1 base setup using HTML5 Canvas and vanilla JavaScript (ES modules).
 
 ## Structure
-- `index.html` — Canvas shell, HUD (`Level`, `Score`, `Best`, `Time`, `FPS`, `Status`), and controls hint
+- `index.html` — Canvas shell, HUD (`Level`, `Score`, `Best`, `Time`, `FPS`, `Status`), level selection (`L1`–`L5`), instant restart button, and controls hint
 - `style.css` — Layout and canvas styling
 - `src/main.js` — Entry point that initializes and starts the game
 - `src/game.js` — Game loop (`requestAnimationFrame` with clamped `dt`), pause/restart, rendering, and HUD updates

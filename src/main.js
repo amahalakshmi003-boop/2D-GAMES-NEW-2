@@ -12,3 +12,15 @@ const ui = {
 
 const game = new Game(canvas, ui);
 game.start();
+
+document.querySelectorAll("#levelSelect button[data-level]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const lvl = Number(btn.dataset.level);
+    game.selectLevel(lvl);
+  });
+});
+
+const restartBtn = document.getElementById("restartBtn");
+if (restartBtn) {
+  restartBtn.addEventListener("click", () => game.restart());
+}

@@ -109,6 +109,21 @@ export class Game {
     this.rafId = requestAnimationFrame((time) => this.loop(time));
   }
 
+  selectLevel(levelNum) {
+    this.currentLevel = Math.max(1, Math.min(5, levelNum));
+    this.paused = false;
+    this.iceCore.reset();
+    this.fog.reset();
+    this.cornices.reset();
+    this.level1.reset();
+    this.level2.reset();
+    this.level3.reset();
+    this.level4.reset();
+    this.level5.reset();
+    this.level1Timer = 60.0;
+    this.updateHUD();
+  }
+
   restart() {
     this.score = 0;
     this.paused = false;
@@ -246,6 +261,40 @@ export class Game {
       ctx.font = "bold 36px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("PAUSED", this.width / 2, this.height / 2);
+    }
+
+    const activeLvl =
+      this.currentLevel === 1
+        ? this.level1
+        : this.currentLevel === 2
+        ? this.level2
+        : this.currentLevel === 3
+        ? this.level3
+        : this.currentLevel === 4
+        ? this.level4
+        : this.level5;
+
+    if (activeLvl.failed || (this.currentLevel === 5 && activeLvl.completed)) {
+      const isWin = this.currentLevel === 5 && activeLvl.completed;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fillRect(0, 0, this.width, this.height);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = isWin ? "#facc15" : "#f87171";
+      ctx.font = "bold 40px system-ui, sans-serif";
+      ctx.fillText(isWin ? "VICTORY!" : "MISSION FAILED", this.width / 2, this.height / 2 - 24);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 18px system-ui, sans-serif";
+      ctx.fillText(
+        `Score: ${this.score}   |   Best: ${this.highScore}`,
+        this.width / 2,
+        this.height / 2 + 16
+      );
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 14px system-ui, sans-serif";
+      ctx.fillText("Press [R] or Click Restart for Instant Restart", this.width / 2, this.height / 2 + 48);
     }
   }
 
