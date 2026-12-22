@@ -1,6 +1,7 @@
 import { InputHandler } from "./input.js";
 import { Player } from "./player.js";
 import { SnowyIcefield } from "./scene.js";
+import { AlpineLevel } from "./level.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -12,6 +13,7 @@ export class Game {
 
     this.input = new InputHandler();
     this.scene = new SnowyIcefield(this.width, this.height);
+    this.level = new AlpineLevel(this.width, this.height);
     this.paused = false;
     this.score = 0;
     this.fps = 0;
@@ -19,8 +21,8 @@ export class Game {
     this.rafId = null;
 
     this.player = new Player(
-      (this.width - 40) / 2,
-      Math.round(this.height * 0.72)
+      110,
+      this.level.groundY - 40
     );
   }
 
@@ -80,6 +82,7 @@ export class Game {
     ctx.clearRect(0, 0, this.width, this.height);
 
     this.scene.draw(ctx);
+    this.level.draw(ctx);
     this.player.draw(ctx);
 
     if (this.paused) {
