@@ -5,6 +5,7 @@ import { AlpineLevel } from "./level.js";
 import { Pyrometer } from "./pyrometer.js";
 import { IceCore } from "./icecore.js";
 import { DriftingFog } from "./fog.js";
+import { CorniceHazards } from "./cornices.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -20,6 +21,7 @@ export class Game {
     this.pyrometer = new Pyrometer(20, 18);
     this.iceCore = new IceCore(this.width - 256, 18);
     this.fog = new DriftingFog(this.width, this.height);
+    this.cornices = new CorniceHazards(this.width, this.height, this.level.groundY);
     this.pyrometer.onMatch = () => {
       this.score += 100;
     };
@@ -56,6 +58,7 @@ export class Game {
     this.paused = false;
     this.iceCore.reset();
     this.fog.reset();
+    this.cornices.reset();
     this.player.x = (this.width - this.player.width) / 2;
     this.player.y = (this.height - this.player.height) / 2;
     this.updateHUD();
@@ -100,6 +103,9 @@ export class Game {
       width: this.width,
       height: this.height,
     });
+    this.cornices.update(dt, this.player, () => {
+      this.score = Math.max(0, this.score - 25);
+    });
   }
 
   render() {
@@ -109,6 +115,7 @@ export class Game {
     this.scene.draw(ctx);
     this.level.draw(ctx);
     this.player.draw(ctx);
+    this.cornices.draw(ctx);
     this.pyrometer.draw(ctx);
     this.iceCore.draw(ctx);
     this.fog.draw(ctx);
