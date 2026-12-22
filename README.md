@@ -1,0 +1,23 @@
+# 2D Game
+
+Phase 1 base setup using HTML5 Canvas and vanilla JavaScript (ES modules).
+
+## Structure
+- `index.html` — Canvas shell, HUD, and controls hint
+- `style.css` — Layout and canvas styling
+- `src/main.js` — Entry point that initializes and starts the game
+- `src/game.js` — Game loop (`requestAnimationFrame` with clamped `dt`), pause/restart, rendering, and HUD updates
+- `src/input.js` — Keyboard input manager
+- `src/player.js` — Controllable player entity bounded to the canvas
+
+## Controls
+- **Move:** `WASD` or Arrow Keys
+- **Pause:** `P` or `Esc`
+- **Restart:** `R`
+
+## Run Locally
+Serve the folder with any static HTTP server (required for ES modules), for example:
+```powershell
+python -m http.server 8000
+```
+Then open `http://localhost:8000`.
