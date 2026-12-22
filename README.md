@@ -16,6 +16,7 @@ Phase 1 base setup using HTML5 Canvas and vanilla JavaScript (ES modules).
 - `src/cornices.js` — Cycling snow cornice hazards (`BUILDING` → `WARNING` → `FALLING`) with AABB collision detection against the player
 - `src/level1.js` — Level 1 guided pyrometer alignment steps and collectible frost gems
 - `src/level2.js` — Level 2 dual-target alignment with tighter `±35°C` tolerance and `12s` round timers (`L` to switch levels)
+- `src/level3.js` — Level 3 multiple kiln/kilo zones with `±30°C` tolerance, `10s` timers, and challenging ice-core protection
 - `src/player.js` — Controllable player entity bounded to the canvas with idle/move bob, tilt, and shadow
 
 ## Controls

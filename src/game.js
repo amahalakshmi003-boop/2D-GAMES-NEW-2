@@ -8,6 +8,7 @@ import { DriftingFog } from "./fog.js";
 import { CorniceHazards } from "./cornices.js";
 import { Level1 } from "./level1.js";
 import { Level2 } from "./level2.js";
+import { Level3 } from "./level3.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -26,6 +27,7 @@ export class Game {
     this.cornices = new CorniceHazards(this.width, this.height, this.level.groundY);
     this.level1 = new Level1(this.width, this.level.groundY);
     this.level2 = new Level2(this.width, this.level.groundY);
+    this.level3 = new Level3(this.width, this.level.groundY);
     this.currentLevel = 1;
     this.pyrometer.onMatch = () => {
       this.score += 100;
@@ -102,6 +104,7 @@ export class Game {
     this.cornices.reset();
     this.level1.reset();
     this.level2.reset();
+    this.level3.reset();
     this.currentLevel = 1;
     this.player.x = (this.width - this.player.width) / 2;
     this.player.y = (this.height - this.player.height) / 2;
@@ -137,7 +140,7 @@ export class Game {
       this.restart();
     }
     if (this.input.consume("KeyL")) {
-      this.currentLevel = this.currentLevel === 1 ? 2 : 1;
+      this.currentLevel = (this.currentLevel % 3) + 1;
     }
   }
 
@@ -160,8 +163,15 @@ export class Game {
       if (this.level1.completed && this.level1.completionBannerTimer <= 0) {
         this.currentLevel = 2;
       }
-    } else {
+    } else if (this.currentLevel === 2) {
       this.level2.update(dt, this.player, this.pyrometer, this.iceCore, (pts) => {
+        this.score += pts;
+      });
+      if (this.level2.completed) {
+        this.currentLevel = 3;
+      }
+    } else {
+      this.level3.update(dt, this.player, this.pyrometer, this.iceCore, (pts) => {
         this.score += pts;
       });
     }
@@ -175,8 +185,10 @@ export class Game {
     this.level.draw(ctx);
     if (this.currentLevel === 1) {
       this.level1.draw(ctx);
-    } else {
+    } else if (this.currentLevel === 2) {
       this.level2.draw(ctx);
+    } else {
+      this.level3.draw(ctx);
     }
     this.player.draw(ctx);
     this.cornices.draw(ctx);
