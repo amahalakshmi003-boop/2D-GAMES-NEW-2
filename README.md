@@ -15,6 +15,7 @@ Phase 1 base setup using HTML5 Canvas and vanilla JavaScript (ES modules).
 - `src/fog.js` — Drifting alpine fog banks that gradually obscure target indicators (`F` to disperse briefly)
 - `src/cornices.js` — Cycling snow cornice hazards (`BUILDING` → `WARNING` → `FALLING`) with AABB collision detection against the player
 - `src/level1.js` — Level 1 guided pyrometer alignment steps and collectible frost gems
+- `src/level2.js` — Level 2 dual-target alignment with tighter `±35°C` tolerance and `12s` round timers (`L` to switch levels)
 - `src/player.js` — Controllable player entity bounded to the canvas with idle/move bob, tilt, and shadow
 
 ## Controls

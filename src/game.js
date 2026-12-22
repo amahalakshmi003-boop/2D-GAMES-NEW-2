@@ -7,6 +7,7 @@ import { IceCore } from "./icecore.js";
 import { DriftingFog } from "./fog.js";
 import { CorniceHazards } from "./cornices.js";
 import { Level1 } from "./level1.js";
+import { Level2 } from "./level2.js";
 
 export class Game {
   constructor(canvas, ui = {}) {
@@ -24,6 +25,8 @@ export class Game {
     this.fog = new DriftingFog(this.width, this.height);
     this.cornices = new CorniceHazards(this.width, this.height, this.level.groundY);
     this.level1 = new Level1(this.width, this.level.groundY);
+    this.level2 = new Level2(this.width, this.level.groundY);
+    this.currentLevel = 1;
     this.pyrometer.onMatch = () => {
       this.score += 100;
     };
@@ -98,6 +101,8 @@ export class Game {
     this.fog.reset();
     this.cornices.reset();
     this.level1.reset();
+    this.level2.reset();
+    this.currentLevel = 1;
     this.player.x = (this.width - this.player.width) / 2;
     this.player.y = (this.height - this.player.height) / 2;
     this.updateHUD();
@@ -131,6 +136,9 @@ export class Game {
     if (this.input.consume("KeyR")) {
       this.restart();
     }
+    if (this.input.consume("KeyL")) {
+      this.currentLevel = this.currentLevel === 1 ? 2 : 1;
+    }
   }
 
   update(dt) {
@@ -145,9 +153,18 @@ export class Game {
     this.cornices.update(dt, this.player, () => {
       this.score = Math.max(0, this.score - 25);
     });
-    this.level1.update(dt, this.player, this.pyrometer, this.iceCore, (pts) => {
-      this.score += pts;
-    });
+    if (this.currentLevel === 1) {
+      this.level1.update(dt, this.player, this.pyrometer, this.iceCore, (pts) => {
+        this.score += pts;
+      });
+      if (this.level1.completed && this.level1.completionBannerTimer <= 0) {
+        this.currentLevel = 2;
+      }
+    } else {
+      this.level2.update(dt, this.player, this.pyrometer, this.iceCore, (pts) => {
+        this.score += pts;
+      });
+    }
   }
 
   render() {
@@ -156,7 +173,11 @@ export class Game {
 
     this.scene.draw(ctx);
     this.level.draw(ctx);
-    this.level1.draw(ctx);
+    if (this.currentLevel === 1) {
+      this.level1.draw(ctx);
+    } else {
+      this.level2.draw(ctx);
+    }
     this.player.draw(ctx);
     this.cornices.draw(ctx);
     this.pyrometer.draw(ctx);
